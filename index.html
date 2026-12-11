@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b18">
+<title>TYPE BLASTER | YashByte</title>
+<style>
+:root{--bg:#080b18;--panel:#10172b;--cyan:#35f2ff;--pink:#ff4fd8;--lime:#b7ff5a;--muted:#91a2c7;--line:#253456}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1a2850 0%,#080b18 55%);color:#eef5ff;font-family:Inter,Segoe UI,Arial,sans-serif;display:flex;justify-content:center;padding:24px 14px}
+.app{width:min(980px,100%)}header{text-align:center;margin:6px 0 22px} .tag{color:var(--cyan);font-size:11px;letter-spacing:4px;font-weight:800}h1{font-size:clamp(34px,7vw,62px);margin:8px 0;background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));color:transparent;background-clip:text;letter-spacing:3px;text-shadow:0 0 28px #35f2ff22}.sub{color:var(--muted);font-size:14px}
+.panel{background:linear-gradient(145deg,#111a31ee,#0b1022ee);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 70px #0007;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{background:#0a1021;border:1px solid #202d4b;border-radius:13px;padding:11px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}.stat strong{display:block;font-size:23px;margin-top:4px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.arena{height:340px;position:relative;overflow:hidden;border-radius:15px;border:1px solid #2a3d63;background:linear-gradient(#0b1530,#080d1e);margin-bottom:14px}
+.arena:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#24406a22 1px,transparent 1px),linear-gradient(90deg,#24406a22 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent)}
+.arena:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);box-shadow:0 0 18px var(--cyan)}
+.word{position:absolute;z-index:1;padding:7px 11px;border:1px solid #35f2ff77;background:#10243b;color:#dffcff;border-radius:9px;font-weight:700;letter-spacing:1px;box-shadow:0 0 15px #35f2ff20;white-space:nowrap;transition:filter .15s}.word .typed{color:var(--lime)}.word.target{border-color:var(--pink);box-shadow:0 0 18px #ff4fd855;color:#fff}
+.overlay{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#080d1ddd;padding:20px}.overlay.hidden{display:none}.overlaybox h2{font-size:26px;margin:0 0 8px;color:var(--cyan)}.overlaybox p{color:var(--muted);line-height:1.6;max-width:440px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.typing{flex:1;min-width:200px;background:#080e20;border:1px solid #31466e;border-radius:12px;color:#fff;padding:15px 16px;font-size:18px;outline:none;letter-spacing:1px}.typing:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #35f2ff18}.btn{border:0;border-radius:11px;padding:13px 17px;font-weight:800;letter-spacing:.5px;cursor:pointer;background:linear-gradient(110deg,var(--cyan),#7b9dff);color:#07101d}.btn.secondary{background:#1b2947;color:#dce8ff;border:1px solid #33496f}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.help{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:13px}.progress{height:5px;background:#1c2944;border-radius:9px;overflow:hidden;margin-top:13px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .2s}
+footer{text-align:center;color:#627397;font-size:11px;margin:18px 0 4px;letter-spacing:1px}
+@media(max-width:560px){body{padding:15px 10px}.panel{padding:12px}.stats{gap:6px}.stat{padding:9px 4px}.stat strong{font-size:19px}.arena{height:360px}.controls .btn{flex:1}.typing{flex-basis:100%}.help{font-size:11px}}
+</style>
+</head>
+<body><main class="app">
+<header><div class="tag">YASHBYTE ARCADE • SKILL CHALLENGE</div><h1>TYPE BLASTER</h1><div class="sub">Type fast. Clear the words. Beat your high score.</div></header>
+<section class="panel">
+<div class="stats">
+<div class="stat"><small>SCORE</small><strong id="score">0000</strong></div>
+<div class="stat"><small>BEST</small><strong id="best">0000</strong></div>
+<div class="stat"><small>LEVEL</small><strong id="level">01</strong></div>
+<div class="stat"><small>STRIKES</small><strong id="strikes">♥ ♥ ♥</strong></div>
+</div>
+<div class="arena" id="arena">
+<div class="overlay" id="overlay"><div class="overlaybox"><h2 id="overlayTitle">READY, TYPER?</h2><p id="overlayText">Words will appear in the arena. Type a complete word and press Enter before it reaches the bottom. You have three strikes.</p><button class="btn" id="startBtn">START GAME</button></div></div>
+</div>
+<div class="controls"><input id="typing" class="typing" type="text" placeholder="Type a word here..." autocomplete="off" autocapitalize="off" spellcheck="false" disabled><button class="btn" id="pauseBtn">PAUSE</button><button class="btn secondary" id="restartBtn">RESTART</button></div>
+<div class="progress"><div class="bar" id="progress"></div></div>
+<div class="help"><span>⌨ ENTER = submit word</span><span>⚡ Every 100 points = level up</span><span>★ Clear words before they reach the bottom</span></div>
+</section><footer>TYPE BLASTER v1.0 — BUILT WITH HTML • CSS • JAVASCRIPT</footer>
+</main>
+<script>
+const arena=document.getElementById('arena'),input=document.getElementById('typing'),overlay=document.getElementById('overlay');
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),levelEl=document.getElementById('level'),strikesEl=document.getElementById('strikes'),progress=document.getElementById('progress');
+const wordsBank=['code','pixel','matrix','neon','cyber','byte','script','logic','browser','server','keyboard','function','variable','syntax','debug','future','digital','system','network','python','javascript','website','github','algorithm','compile','render','design','program','console','terminal','frontend','creative','quantum','rocket','signal','vector','memory','cloud','binary','decode'];
+let words=[],score=0,best=Number(localStorage.getItem('tbBest')||0),strikes=3,level=1,running=false,paused=false,lastSpawn=0,lastTime=0,spawnEvery=1700,raf=0;
+bestEl.textContent=String(best).padStart(4,'0');
+function randWord(){return wordsBank[Math.floor(Math.random()*wordsBank.length)]}
+function addWord(){if(!running||paused)return;let el=document.createElement('div');el.className='word';el.textContent=randWord();let max=Math.max(8,arena.clientWidth-el.offsetWidth-20);let x=10+Math.random()*Math.max(10,max-10);el.style.left=x+'px';el.style.top='-35px';arena.appendChild(el);words.push({el,y:-35,speed:22+level*5+Math.random()*13});}
+function updateStats(){scoreEl.textContent=String(score).padStart(4,'0');level=Math.floor(score/100)+1;levelEl.textContent=String(level).padStart(2,'0');strikesEl.textContent='♥ '.repeat(strikes).trim()||'—';progress.style.width=(score%100)+'%';if(score>best){best=score;bestEl.textContent=String(best).padStart(4,'0');localStorage.setItem('tbBest',best)}}
+function submit(){let value=input.value.trim().toLowerCase();if(!value)return;let found=words.find(w=>w.el.textContent.toLowerCase()===value);if(found){found.el.remove();words=words.filter(w=>w!==found);score+=10;updateStats();input.value='';}else{input.classList.add('wrong');setTimeout(()=>input.classList.remove('wrong'),250)}}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+function loseStrike(){strikes--;updateStats();if(strikes<=0)endGame()}
+function loop(t){if(!running||paused)return;let dt=Math.min((t-lastTime)/1000,.05);lastTime=t;if(t-lastSpawn>Math.max(650,spawnEvery-(level-1)*100)){addWord();lastSpawn=t}
+for(let w of [...words]){w.y+=w.speed*dt;w.el.style.top=w.y+'px';if(w.y>arena.clientHeight-42){w.el.remove();words=words.filter(a=>a!==w);loseStrike();if(!running)return}}
+raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);words.forEach(w=>w.el.remove());words=[];score=0;strikes=3;level=1;spawnEvery=1700;updateStats();overlay.classList.add('hidden');running=true;paused=false;input.disabled=false;input.value='';input.focus();document.getElementById('pauseBtn').textContent='PAUSE';lastSpawn=performance.now();lastTime=lastSpawn;raf=requestAnimationFrame(loop)}
+function endGame(){running=false;paused=false;cancelAnimationFrame(raf);input.disabled=true;overlay.classList.remove('hidden');document.getElementById('overlayTitle').textContent='GAME OVER';document.getElementById('overlayText').textContent=`Final score: ${score}. Best score: ${best}. Ready for another round?`;document.getElementById('startBtn').textContent='PLAY AGAIN'}
+function togglePause(){if(!running)return;if(!paused){paused=true;cancelAnimationFrame(raf);overlay.classList.remove('hidden');document.getElementById('overlayTitle').textContent='PAUSED';document.getElementById('overlayText').textContent='Take a breath. Your words are waiting.';document.getElementById('startBtn').textContent='RESUME';document.getElementById('pauseBtn').textContent='RESUME'}else{paused=false;overlay.classList.add('hidden');document.getElementById('pauseBtn').textContent='PAUSE';lastTime=performance.now();lastSpawn=lastTime;raf=requestAnimationFrame(loop);input.focus()}}
+document.getElementById('startBtn').addEventListener('click',()=>{if(paused){togglePause()}else start()});
+document.getElementById('pauseBtn').addEventListener('click',togglePause);
+document.getElementById('restartBtn').addEventListener('click',start);
+arena.addEventListener('click',()=>{if(running&&!paused)input.focus()});
+</script></body></html>
